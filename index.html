@@ -1398,11 +1398,12 @@ const isW=()=>st.profile&&st.profile.sex==="w";
 const restFor=e=>{const b=e.lift||e.heavyEx?180:90;return isW()?Math.round(b*.85/15)*15:b};
 function genTemplate0(type,n){
  const dk=dlKey();
- const S=MN("sq","S","H","sqH"),SV=()=>MN("sq","S","V"),BH=()=>MN("bp","B","H","bpH"),BV=()=>MN("bp","B","V","bpV"),DH=()=>MN(dk,"D","H","dlH"),PSQ=()=>MN("psq","S","L","psq"),CGB=()=>MN("cgb","B","L"),PDL=()=>MN("pdl","D","L","pdl");
+ const S=MN("sq","S","H","sqH"),SV=()=>MN("sq","S","V"),BH=()=>MN("bp","B","H","bpH"),BV=()=>MN("bp","B","V","bpV"),DH=()=>MN(dk,"D","H","dlH"),PSQ=()=>MN("psq","S","L","psq"),CGB=()=>MN("cgb","B","L"),PDL=()=>MN("pdl","D","L","pdl"),BT=()=>MN("bp","B","L","tech");
  if(type==="PL"){
   if(n===3)return[[S,BV(),AC("row","4×8"),AC("hip","3×10"),AC("bug")],[DH(),CGB(),AC("pull"),AC("rev")],[BH(),SV(),AC("dbrow","3×10"),AC("plank")]];
-  if(n===4)return[[S,BV(),AC("row","4×8"),AC("bug")],[BH(),PSQ(),AC("dips"),AC("face")],[DH(),AC("pull"),AC("ohp","3×10"),AC("rev")],[SV(),CGB(),AC("rdl","3×8"),AC("hip","3×10"),AC("plank")]];
-  return[[S,BV(),AC("row","4×8"),AC("hip","3×10"),AC("bug")],[BH(),PSQ(),AC("dips"),AC("face"),AC("plank")],[DH(),AC("pull"),AC("ohp","3×10"),AC("rev")],[SV(),AC("rdl","3×8"),AC("bss"),AC("glute")],[CGB(),PDL(),AC("dbrow","3×10"),AC("arms")]];
+  /* seit v12.6: Kniebeuge 2×, Bankdrücken 3–4× pro Woche (Frequenz-Empfehlung); Pausen-Kniebeuge ersetzt durch leichtes Technik-Bankdrücken */
+  if(n===4)return[[S,BV(),AC("row","4×8"),AC("bug")],[BH(),AC("dips"),AC("face"),AC("lunge","3×10")],[DH(),BT(),AC("pull"),AC("rev")],[SV(),CGB(),AC("rdl","3×8"),AC("hip","3×10"),AC("plank")]];
+  return[[S,BV(),AC("row","4×8"),AC("hip","3×10"),AC("bug")],[BH(),AC("dips"),AC("face"),AC("plank")],[DH(),BT(),AC("pull"),AC("rev")],[SV(),AC("rdl","3×8"),AC("bss"),AC("glute")],[CGB(),PDL(),AC("dbrow","3×10"),AC("ohp","3×10")]];
  }
  if(type==="PB"){
   if(n===3)return[[S,BV(),AC("legp"),AC("latpd"),AC("lat"),AC("curl")],[BH(),AC("row"),AC("incdb"),AC("face"),AC("tpush"),AC("hammer")],[DH(),SV(),AC("lcurl"),AC("ohp"),AC("calf"),AC("hlr")]];
@@ -2775,7 +2776,12 @@ let rsT=null;const ro=new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout((
 
 /* ================= Start ================= */
 applyI18n();
-if(st.setup){stoPersist();buildPlans();pickToday();syncMaxInputs();renderInfoNav();renderShare();renderWhyCard();renderWdCard();renderTrain();if(st.tab&&st.tab!=="train")setTab(st.tab);$("maxCard").hidden=!isPL()}
+/* v12.6: bestehende PL-Pläne umstellen – Pausen-Kniebeuge raus, leichtes Technik-Bankdrücken an den Kreuzhebe-Tag */
+function migPL(){if(st.mPL||!st.tpl||TYPE()!=="PL"){st.mPL=1;return}let ch=false;const dd=st.tpl.findIndex(d=>d.some(i=>i.lift==="D"&&i.role==="H"));
+ st.tpl.forEach(d=>{const i=d.findIndex(x=>x.lift==="S"&&x.role==="L");if(i>=0){d.splice(i,1);ch=true}});
+ if(ch&&dd>=0&&!st.tpl[dd].some(x=>x.lift==="B")){const d=st.tpl[dd],k=d.findIndex(x=>x.lift==="D")+1;d.splice(k,0,{uid:newUid(),ex:"bp",lift:"B",role:"L",hint:"tech"})}
+ st.mPL=1;save()}
+if(st.setup){stoPersist();migPL();buildPlans();pickToday();syncMaxInputs();renderInfoNav();renderShare();renderWhyCard();renderWdCard();renderTrain();if(st.tab&&st.tab!=="train")setTab(st.tab);$("maxCard").hidden=!isPL()}
 else{st.tpl=genTemplate("PL",4);buildPlans();renderTrain();st.tpl=null;obOpen()}
 setInterval(()=>{if(st.tab==="stats"&&st.setup)renderStats()},60000);
 }
